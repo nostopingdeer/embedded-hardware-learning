@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单位前缀速查表</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #fdfdfd;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --accent: #1e40af;
+    --border: #e5e7eb;
+    --code-bg: #f3f4f6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.8;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  header {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .ref-label {
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 0.25rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+
+  th {
+    background: var(--accent);
+    color: white;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:nth-child(even) td { background: #f9fafb; }
+
+  code {
+    background: var(--code-bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.9em;
+  }
+
+  .example {
+    background: #eff6ff;
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.9rem;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="ref-label">Reference</div>
+  <h1>单位前缀速查表</h1>
+</header>
+
+<p>电子学中，数值范围跨度极大——从皮法级电容到千欧级电阻，从微安级电流到千瓦级功率。使用前缀可以简化表达。</p>
+
+<h2 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-top:1.5rem; color:var(--accent);">常用前缀</h2>
+
+<table>
+  <tr><th>前缀</th><th>符号</th><th>倍数</th><th>数值</th></tr>
+  <tr><td>吉 (Giga)</td><td><code>G</code></td><td>10⁹</td><td>1,000,000,000</td></tr>
+  <tr><td>兆 (Mega)</td><td><code>M</code></td><td>10⁶</td><td>1,000,000</td></tr>
+  <tr><td>千 (Kilo)</td><td><code>k</code></td><td>10³</td><td>1,000</td></tr>
+  <tr><td>毫 (milli)</td><td><code>m</code></td><td>10⁻³</td><td>0.001</td></tr>
+  <tr><td>微 (micro)</td><td><code>μ</code></td><td>10⁻⁶</td><td>0.000001</td></tr>
+  <tr><td>纳 (nano)</td><td><code>n</code></td><td>10⁻⁹</td><td>0.000000001</td></tr>
+  <tr><td>皮 (pico)</td><td><code>p</code></td><td>10⁻¹²</td><td>0.000000000001</td></tr>
+</table>
+
+<h2 style="font-family:'Noto Serif SC',serif; font-size:1.1rem; margin-top:1.5rem; color:var(--accent);">常见用法</h2>
+
+<table>
+  <tr><th>量</th><th>常见前缀</th><th>举例</th></tr>
+  <tr><td>电压</td><td>mV, V, kV</td><td>3.3V, 12V, 220V</td></tr>
+  <tr><td>电流</td><td>μA, mA, A</td><td>20mA, 1A</td></tr>
+  <tr><td>电阻</td><td>Ω, kΩ, MΩ</td><td>100Ω, 10kΩ, 1MΩ</td></tr>
+  <tr><td>电容</td><td>pF, nF, μF</td><td>100pF, 10μF, 1000μF</td></tr>
+  <tr><td>电感</td><td>μH, mH, H</td><td>10μH, 1mH</td></tr>
+  <tr><td>频率</td><td>Hz, kHz, MHz, GHz</td><td>8MHz, 72MHz</td></tr>
+  <tr><td>功率</td><td>mW, W, kW</td><td>250mW, 5W</td></tr>
+</table>
+
+<div class="example">
+  <strong>换算示例</strong><br>
+  1kΩ = 1000Ω<br>
+  10μF = 0.00001F = 10,000,000pF<br>
+  20mA = 0.02A<br>
+  72MHz = 72,000,000Hz
+</div>
+
+<p class="note">注意：电容常用μF和pF，较少用nF。比如"104"电容 = 10 × 10⁴ pF = 100nF = 0.1μF。</p>
+
+</div>
+</body>
+</html>

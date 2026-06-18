@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1课：用嘉立创EDA专业版画寻迹小车主控板（MSPM0G3507）</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #fdfdfd;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --accent: #c0392b;
+    --border: #e5e7eb;
+    --code-bg: #f3f4f6;
+    --highlight: #fef3c7;
+    --success: #059669;
+    --blue: #1e40af;
+    --circuit-bg: #1a1a2e;
+    --warning: #d97706;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.8;
+    font-size: 16px;
+  }
+
+  .container { max-width: 840px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  header { border-bottom: 2px solid var(--accent); padding-bottom: 1rem; margin-bottom: 2rem; }
+
+  .lesson-number {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.85rem; color: var(--accent);
+    letter-spacing: 0.1em; font-weight: 700;
+  }
+
+  h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.7rem; font-weight: 700;
+    margin-top: 0.25rem; line-height: 1.3;
+  }
+
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+
+  h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.3rem; font-weight: 700;
+    margin-top: 2.5rem; margin-bottom: 0.75rem; color: var(--accent);
+  }
+
+  h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-top: 1.5rem; margin-bottom: 0.5rem;
+  }
+
+  h4 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.95rem; font-weight: 700;
+    margin-top: 1.2rem; margin-bottom: 0.4rem;
+  }
+
+  p { margin-bottom: 1rem; }
+  strong { font-weight: 700; }
+  ul, ol { margin-left: 1.5rem; margin-bottom: 1rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .key-concept {
+    background: #f0fdf4;
+    border-left: 3px solid var(--success);
+    padding: 1rem 1.25rem; margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0; font-size: 0.95rem;
+  }
+
+  .key-concept-title { font-weight: 700; color: var(--success); font-size: 0.85rem; margin-bottom: 0.25rem; }
+
+  .warning {
+    background: #fef2f2;
+    border-left: 3px solid #ef4444;
+    padding: 1rem 1.25rem; margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0; font-size: 0.95rem;
+  }
+
+  .warning-title { font-weight: 700; color: #ef4444; font-size: 0.85rem; margin-bottom: 0.25rem; }
+
+  .pitfall {
+    background: #fff7ed;
+    border-left: 3px solid #f97316;
+    padding: 1rem 1.25rem; margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0; font-size: 0.95rem;
+  }
+
+  .pitfall-title { font-weight: 700; color: #f97316; font-size: 0.85rem; margin-bottom: 0.25rem; }
+
+  .analogy {
+    background: var(--highlight);
+    border-left: 3px solid var(--warning);
+    padding: 1rem 1.25rem; margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0; font-size: 0.95rem;
+  }
+
+  .analogy-title { font-weight: 700; color: var(--warning); font-size: 0.85rem; margin-bottom: 0.25rem; }
+
+  .step-box {
+    background: #f0f9ff;
+    border-left: 3px solid var(--blue);
+    padding: 1rem 1.25rem; margin: 1rem 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .step-title { font-weight: 700; color: var(--blue); font-size: 0.9rem; margin-bottom: 0.25rem; }
+
+  .action-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 1rem 1.25rem; margin: 1rem 0; font-size: 0.95rem;
+  }
+
+  .action-box-title { font-weight: 700; color: #16a34a; font-size: 0.85rem; margin-bottom: 0.5rem; }
+
+  .interface-diagram {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .interface-diagram .hi { color: #f9e2af; font-weight: bold; }
+  .interface-diagram .click { color: #f38ba8; font-weight: bold; }
+  .interface-diagram .lab { color: #89b4fa; }
+  .interface-diagram .arw { color: #a6e3a1; }
+  .interface-diagram .num { color: #fab387; }
+
+  .circuit {
+    background: var(--circuit-bg);
+    color: #a5f3fc;
+    padding: 1.25rem;
+    border-radius: 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .code-block {
+    background: #1f2937;
+    color: #f9fafb;
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 1rem 0;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: #9ca3af; }
+  .code-block .keyword { color: #f472b6; }
+  .code-block .function { color: #60a5fa; }
+  .code-block .number { color: #fbbf24; }
+  .code-block .string { color: #34d399; }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 1rem 0; font-size: 0.9rem;
+  }
+
+  th {
+    background: var(--accent); color: white;
+    padding: 0.5rem 0.75rem; text-align: left; font-weight: 500;
+  }
+
+  td {
+    padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+
+  tr:nth-child(even) td { background: #f9fafb; }
+
+  .ask-agent {
+    margin-top: 2rem; padding: 1rem 1.25rem;
+    background: #fef2f2; border-radius: 6px; font-size: 0.9rem;
+  }
+
+  .ask-agent-title { font-weight: 700; color: var(--accent); margin-bottom: 0.25rem; }
+
+  .nav-links {
+    display: flex; justify-content: space-between;
+    margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border);
+  }
+
+  .nav-links a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+  .nav-links a:hover { text-decoration: underline; }
+
+  .quiz-section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--accent); }
+  .quiz-section h2 { color: var(--accent); }
+
+  .quiz-question {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.25rem; margin: 1rem 0;
+  }
+
+  .quiz-question p { margin-bottom: 0.75rem; font-weight: 500; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .quiz-option {
+    display: block;
+    padding: 0.5rem 0.75rem; background: white; border: 1px solid var(--border);
+    border-radius: 4px; cursor: pointer; transition: all 0.15s;
+    font-size: 0.9rem; text-align: left; font-family: inherit;
+  }
+
+  .quiz-option:hover { border-color: var(--accent); background: #fef2f2; }
+  .quiz-option.correct { border-color: var(--success); background: #f0fdf4; }
+  .quiz-option.wrong { border-color: #ef4444; background: #fef2f2; }
+
+  .quiz-feedback {
+    margin-top: 0.5rem; font-size: 0.85rem; display: none;
+    padding: 0.5rem; border-radius: 4px;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #f0fdf4; color: var(--success); }
+  .quiz-feedback.wrong { background: #fef2f2; color: #ef4444; }
+
+  .practice-task {
+    background: #f0f9ff; border: 2px solid #0284c7;
+    border-radius: 6px; padding: 1.25rem; margin: 1.5rem 0;
+  }
+
+  .practice-title { font-weight: 700; color: #0284c7; font-size: 1rem; margin-bottom: 0.5rem; }
+
+  .compare-box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;
+  }
+
+  .compare-card {
+    border-radius: 6px; padding: 1rem 1.25rem; font-size: 0.92rem;
+  }
+
+  .compare-card.bad { background: #fef2f2; border: 1px solid #fecaca; }
+  .compare-card.good { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .compare-card-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .compare-card.bad .compare-card-title { color: #dc2626; }
+  .compare-card.good .compare-card-title { color: #16a34a; }
+
+  @media (max-width: 640px) {
+    .compare-box { grid-template-columns: 1fr; }
+    .container { padding: 1rem; }
+  }
+
+  @media print {
+    .ask-agent, .quiz-section { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="lesson-number">第 1 课</div>
+  <h1>用嘉立创EDA专业版画寻迹小车主控板</h1>
+  <div class="subtitle">MSPM0G3507 · 从零到下单</div>
+</header>
+
+<h2>一、你要画什么？</h2>
+
+<p>一块<strong>底板</strong>（扩展板/载板），天猛星MSPM0G3507核心板插在上面。底板上的东西：</p>
+
+<div class="circuit">
+航空电池 ──→ [防反接] ──→ [DCDC 12V→5V] ──→ [LDO 5V→3.3V]
+                │               │
+                │               └──→ 循迹传感器 (5V供电)
+                │
+                └──→ TB6612 VM (电机电源, 7~12V直供)
+                │
+                └──→ 核心板 3.3V供电
+                        │
+         ┌──────────────┼──────────────┐
+         │              │              │
+    TB6612 (PWM/GPIO)  循迹接口       SWD下载口
+         │              │           LED + 按键
+     电机A 电机B     4路灰度传感器
+</div>
+
+<div class="key-concept">
+  <div class="key-concept-title">🔑 为什么用"核心板+底板"而不是裸芯片？</div>
+  核心板已焊好MCU、晶振、去耦电容——这些最容易出错的你不需要碰。你只画电源+驱动+接口。<br>
+  核心板通过2.54mm排针插入底板，可随时拔插。电赛最主流的做法。
+</div>
+
+<h2>二、工具准备（✅ 你已完成）</h2>
+
+<div class="step-box">
+  <div class="step-title">确认清单</div>
+  <ul style="margin-bottom:0">
+    <li>✅ 已安装嘉立创EDA专业版</li>
+    <li>✅ 已注册/登录嘉立创账号</li>
+    <li>✅ 已新建工程 LineFollower_MSPM0</li>
+    <li>✅ 已打开原理图 Schematic_1</li>
+  </ul>
+</div>
+
+<h2>三、EDA界面速览 — 你在原理图界面的实际样子</h2>
+
+<p>根据你发的截图，嘉立创EDA专业版的<strong>元件搜索在底部面板</strong>，而不是左边。这里把界面画对：</p>
+
+<div class="interface-diagram">
+┌──────────────────────────────────────────────────────────────┐
+│   文件    编辑    查看    放置    设计    工具    帮助         │ ← 顶部菜单
+│   ┌──┐┌──┐┌──┐┌──┐┌──┐                                     │
+│   │⬅││➡││💾││🖨││🔍│ ...                                   │ ← 工具栏
+│   └──┘└──┘└──┘└──┘└──┘                                     │
+├────┬──────────────────────────────────────────────┬─────────┤
+│左边│                                               │ 右边    │
+│    │            中 间 主 画 布                      │ 属性    │
+│工程│         Schematic_1  (原理图页)                │ 面板    │
+│文件│                                               │         │
+│列表│      ┌──────────────────────┐                 │ 选中元  │
+│    │      │                      │                 │ 件后这  │
+│    │      │   空白画布区域        │                 │ 里显示  │
+│    │      │   你拖入的元件        │                 │ 属性    │
+│    │      │   (AMS1117等)        │                 │         │
+│    │      └──────────────────────┘                 │         │
+│    │                                               │         │
+├────┴──────────────────────────────────────────────┴─────────┤
+│ ┌────────────────────────────────────────────────────────┐  │
+│ │ 封装 │ 复用模块 │ 面板库 │ 3D模型 │ 仿真模型 │        │  │ ← 底部面板
+│ │ ↓─────────────────────────────────────────────────────  │  │
+│ │ ┌────────────────────────────┐                          │  │
+│ │ │ 搜索元件...                │   器件列表结果区          │  │
+│ │ └────────────────────────────┘                          │  │
+│ └────────────────────────────────────────────────────────┘  │
+│  状态栏: 就绪                   X: 0  Y: 0   栅格: 1.27mm  │
+└──────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>3.1 底部面板 — 元件搜索在这里！</h3>
+
+<p>底部面板是你操作最频繁的地方。有这些标签页：</p>
+
+<table>
+  <tr><th>标签</th><th>干什么用</th></tr>
+  <tr><td><strong>封装</strong></td><td>查某个元件的PCB封装长什么样（暂时不用管）</td></tr>
+  <tr><td><strong>复用模块</strong></td><td>已有的电路片段，直接套用（熟练后用）</td></tr>
+  <tr><td><strong>面板库</strong></td><td>电源符号、端口、标题栏等辅助元素</td></tr>
+  <tr><td><strong>3D模型</strong></td><td>看元件的3D外形（PCB设计时用）</td></tr>
+  <tr><td><strong>仿真模型</strong></td><td>电路仿真用（暂时不用管）</td></tr>
+</table>
+
+<div class="action-box">
+  <div class="action-box-title">🖱️ 搜索元件的方法</div>
+  看<strong>底部面板区域</strong>，最上面那一行有搜索框。<br>
+  直接在搜索框里输入元件型号 → 回车 → 结果出现在搜索框下方<br>
+  找到想要的元件 → 用鼠标拖到画布上 → 松手
+</div>
+
+<div class="analogy">
+  <div class="analogy-title">💡 一句话记住</div>
+  <strong>底部搜元件、拖进画布 → 工具栏点"导线"连线 → 右边面板调属性</strong><br>
+  这是EDA的全部操作循环。
+</div>
+
+<h3>3.2 左边面板</h3>
+
+<p>左边是你打开的原理图文件列表。双击文件名可以在各原理图页之间切换。目前只有一页 <code>Schematic_1</code>。</p>
+
+<h3>3.3 右边面板</h3>
+
+<p>选中画布上某个元件后，右边显示它的属性——位号(R1?)、阻值、封装、名称等。</p>
+
+<h2>四、元件怎么连线？— 两种方法</h2>
+
+<p>你把 AMS1117-3.3 拖进画布后，看到芯片符号上有几个小方块（引脚）。要把这些引脚连到其他地方，有两种方法：</p>
+
+<h3>方法1：直接画导线（短距离用）</h3>
+
+<div class="action-box">
+  <div class="action-box-title">🖱️ 操作</div>
+  <ol>
+    <li>点顶部<strong>工具栏</strong>的「导线」图标（或直接按键盘 <strong>W</strong> 键）</li>
+    <li>鼠标变成十字形</li>
+    <li>在<strong>某个引脚末端</strong>点一下（出现小节点）</li>
+    <li>拖动鼠标到<strong>另一个引脚末端</strong>，再点一下</li>
+    <li>一条线连好了。按 <strong>Esc</strong> 退出画线模式</li>
+  </ol>
+</div>
+
+<div class="interface-diagram">
+点击引脚末端的红点 ───────────→ 拖到另一个引脚 ─────→ 点一下完成
+
+   ┌──────┐                        ┌──────┐
+   │ IC1  │                        │ IC2  │
+   │  ┌─●─┼──── 导线 ────→─────────┤─●─┐  │
+   │  └───┼                        └──────┘
+   └──────┘
+      ↑ 鼠标在这点一下               ↑ 鼠标在这再点一下
+</div>
+
+<div class="pitfall">
+  <div class="pitfall-title">如果导线连不上怎么办？</div>
+  检查两点：<br>
+  1. 鼠标必须点中<strong>引脚末端的十字/方块节点</strong>，不是任意位置<br>
+  2. 如果按W键没反应，点工具栏上的导线图标试试（通常在第2行工具栏左边）
+</div>
+
+<h3>方法2：网络标号（长距离/跨模块用）</h3>
+
+<p>如果你的TB6612在画布左边、核心板排针在画布右边，不可能穿一条线过去。这种就用网络标号——给线贴名字。两条线名字一样就代表它们连一起。</p>
+
+<div class="action-box">
+  <div class="action-box-title">🖱️ 操作</div>
+  <ol>
+    <li>先在元件引脚上画一小段导线出来（按W，点引脚往外拉一点）</li>
+    <li>顶部工具栏点「网络标号」图标 → 放到那段导线上</li>
+    <li>双击网络标号→改名字（如 <code>PWM_A</code>）</li>
+    <li>在另一个元件引脚同样拉一段导线→放一个同名网络标号</li>
+  </ol>
+</div>
+
+<div class="circuit">
+TB6612 引脚PWMA拉一段短线 ──●── [PWM_A]
+                               ↑ 贴网络标号(名字PWM_A)
+
+核心板 PA1 拉一段短线 ────●── [PWM_A]
+                               ↑ 贴同名的网络标号
+
+→ 这两个点电气上连在一起了！虽然画布上没有导线直接连它们。
+</div>
+
+<div class="key-concept">
+  <div class="key-concept-title">🔑 什么时候用导线？什么时候用网络标号？</div>
+  <ul style="margin-bottom:0">
+    <li><strong>导线</strong>：两个元件在画布上离得很近，直接拉线过去（如电源芯片和它旁边的电容）</li>
+    <li><strong>网络标号</strong>：两个元件在画布上离得远，或者你想让原理图看起来清晰（如核心板的PWM脚连到TB6612的PWMA脚——两个模块之间用标号遥连）</li>
+  </ul>
+</div>
+
+<div class="pitfall">
+  <div class="pitfall-title">最容易犯的错：名字拼写不一致</div>
+  <code>PWM_A</code> 和 <code>pwm_a</code> 是<strong>不同的</strong>网络！大小写、空格、下划线必须完全一样。<br>
+  推荐全部小写+下划线：<code>pwm_a</code>, <code>5v</code>, <code>3v3</code>, <code>motor_a1</code>——最不容易出错。
+</div>
+
+<h2>五、现在动手 — 先连线试试</h2>
+
+<p>别着急画完整的电源模块电路。你现在画布上应该有之前拖进去的几个元件。做一个<strong>最简单的连线练习</strong>：</p>
+
+<div class="action-box">
+  <div class="action-box-title">🖱️ 练习：连一个LED灯</div>
+  <ol>
+    <li>底部搜索框搜 <code>LED 0603</code>，红色LED → 拖入画布</li>
+    <li>搜 <code>1k 0603</code>（1000Ω电阻的简写）→ 拖入画布</li>
+    <li>搜 <code>VCC</code> 或点<strong>面板库</strong>里找电源符号 → 拖入画布</li>
+    <li>搜 <code>GND</code> 或在面板库里找地符号 → 拖入画布</li>
+    <li>按 <strong>W</strong> → 依次点击：VCC符号端点 → 电阻上端 → 电阻下端 → LED上端 → LED下端 → GND符号</li>
+    <li>一条完整的 3.3V→电阻→LED→GND 通路连好了！</li>
+  </ol>
+</div>
+
+<div class="circuit">
+简化LED电路示意图：
+
+[VCC] 电源符号(表示3.3V)
+  │
+  │ 导线
+  │
+┌─┴─┐
+│R? │ 1kΩ 电阻
+└─┬─┘
+  │ 导线
+  │
+┌─┴─┐
+│LED│ 红色
+└─┬─┘
+  │ 导线
+  │
+ [GND] 地符号
+
+→ 这就是PCB原理图最基本的连线方式：元件 → 导线(W键) → 元件
+</div>
+
+<div class="key-concept">
+  <div class="key-concept-title">🔑 什么是VCC和GND符号</div>
+  <ul style="margin-bottom:0">
+    <li><strong>VCC符号</strong> = 表示这根线接正电源。原理图上所有VCC符号默认连在一起</li>
+    <li><strong>GND符号</strong> = 表示这根线接地。所有GND符号默认连在一起</li>
+    <li>电流路径：从VCC出发 → 经过电阻和LED → 回到GND → 形成回路</li>
+    <li>不同电压不可混用！如3.3V和5V如果都用同一个VCC符号，PCB上会短路<br>
+       → <strong>我们要用网络标号区分不同电压</strong>（见下一节）</li>
+  </ul>
+</div>
+
+<h2>六、原理图设计 — 七步来</h2>
+
+<p>整个原理图分成7个模块。每个模块三步：拖元件→连线(或贴标号)→检查。</p>
+
+<div class="circuit">
+──── 画图顺序 ────
+
+第1个画：电源模块（电池→DCDC→LDO）
+   │
+第2个画：核心板接口排针
+   │
+第3个画：TB6612电机驱动
+   │
+第4个画：电机接线端子
+   │
+第5个画：循迹传感器接口
+   │
+第6个画：SWD下载口 + LED + 按键
+   │
+第7个画：补去耦电容
+</div>
+
+<h3>6.1 电源模块（最先画）</h3>
+
+<div class="circuit">
+                  电池→5V                   5V→3.3V
+   电池口         DCDC降压                   LDO
+ ┌──────────┐  ┌──────────────┐        ┌──────────────┐
+ │ XH2.54   │  │  MP1584EN    │        │ AMS1117-3.3  │
+ │   2P接头 │  │  (或用成品    │        │   或成品LDO  │
+ │          │  │   DCDC模块)   │        │   模块      │
+ │ BAT+  ───┼─→│ VIN    VOUT─┼──→ 5V ──┼→ VIN  VOUT─┼── 3.3V
+ │ BAT-  ───┼──│ GND     GND ┼── GND ──┼─ GND   GND ┼── GND
+ └──────────┘  └──────────────┘        └──────────────┘
+     ↑              │   │                  │    │
+     │              │   │                  │    │
+ SS34防反接    C1(100µF) C2(22µF)    C3(10µF) C4(100nF)
+ 串在BAT+上    C5(100nF)             ↓          ↓
+                ↓                    GND        GND
+               GND
+
+5V电源指示灯:  5V ── 1.5kΩ ── LED绿 ── GND
+3.3V指示灯:   3.3V ── 1kΩ ── LED红 ── GND
+</div>
+
+<h4>要搜的元件清单</h4>
+
+<table>
+  <tr><th>元件</th><th>搜什么</th><th>数量</th><th>备注</th></tr>
+  <tr><td>电池接插件</td><td><code>XH2.54 2P</code> 或 <code>XT30PW</code></td><td>1</td><td>根据电池接头型号来</td></tr>
+  <tr><td>防反接二极管</td><td><code>SS34</code></td><td>1</td><td>串在电池正极上</td></tr>
+  <tr><td>DCDC模块</td><td><code>12V转5V DCDC</code></td><td>1</td><td>推荐用成品模块，省事</td></tr>
+  <tr><td>LDO模块</td><td><code>5V转3.3V LDO</code> 或 <code>AMS1117-3.3</code></td><td>1</td><td>同样推荐模块</td></tr>
+  <tr><td>LED 红色</td><td><code>LED 0603 红</code></td><td>1</td><td>3.3V指示灯</td></tr>
+  <tr><td>LED 绿色</td><td><code>LED 0603 绿</code></td><td>1</td><td>5V指示灯</td></tr>
+  <tr><td>电阻 1kΩ</td><td><code>1k 0603</code></td><td>1</td><td>3.3V LED限流</td></tr>
+  <tr><td>电阻 1.5kΩ</td><td><code>1.5k 0603</code></td><td>1</td><td>5V LED限流</td></tr>
+</table>
+
+<div class="action-box">
+  <div class="action-box-title">🖱️ 画法</div>
+  <ol>
+    <li>把上述元件全拖进画布</li>
+    <li>用 <strong>W键画导线</strong> 把元件按上面的电路图连起来</li>
+    <li>在导线末端放<strong>网络标号</strong>：<code>VBAT</code> (电池正极)、<code>5V</code>（DCDC输出）、<code>3V3</code>（LDO输出）、<code>GND</code>（地）</li>
+    <li>LED 和限流电阻用导线直接连，贴网络标号引出电源</li>
+  </ol>
+</div>
+
+<div class="key-concept">
+  <div class="key-concept-title">🔑 新手强烈推荐：用成品模块</div>
+  与其手搭MP1584EN+电感+分压电阻（参数算错就烧），不如搜 <code>DC-DC 降压</code> 直接拖入一个成品模块。<br>
+  模块在原理图上就是个黑盒子（IN+/IN-/OUT+/OUT-四个脚），PCB上留个插座。<br>
+  嘉立创元件库里有些标注"DC-DC模块 12V转5V"的，搜到后确认尺寸合适就能用。
+</div>
+
+<div class="pitfall">
+  <div class="pitfall-title">坑①：不同电压不要共用VCC符号</div>
+  系统里有至少三个电压：<strong>电池电压(VBAT, 7~12V)</strong>、<strong>5V</strong>、<strong>3.3V</strong>。<br>
+  EDA里的VCC符号默认全连在一起——如果用默认VCC表示电池电压，又表示3.3V，那12V就直接灌到3.3V上了，短路烧全板。<br><br>
+  <strong>做法：不要用默认VCC符号。用网络标号<code>VBAT</code>、<code>5V</code>、<code>3V3</code>区分不同电压。</strong>
+</div>
+
+<h3>6.2 核心板接口排针</h3>
+
+<div class="warning">
+  <div class="warning-title">⚠ 此步需先拿到天猛星MSPM0G3507核心板的引脚定义文档！</div>
+  不知道每个排针对应的引脚功能（哪个能出PWM、哪个是GPIO），就没法继续。<br>
+  <strong>找不到文档就来问我。</strong>
+</div>
+
+<p>搜 <code>排母 2.54mm</code> 或 <code>排针 2.54</code>，找到匹配核心板排数的座子，拖入。</p>
+
+<p>每个重要引脚贴上网络标号，表明它干什么用：</p>
+
+<div class="circuit">
+核心板排针的网络标号分配（示例——以你的核心板文档为准！）：
+
+  排母第1排                            排母第2排
+  ┌──────────┐                        ┌──────────┐
+  │1  [3V3]  │  ← 电源               │21 [GND]  │
+  │2  [pwm_a]│  ← TIM→TB6612 PWMA   │22 [pwm_b]│
+  │3  [ain1] │  ← GPIO→TB6612 AIN1  │23 [ain2] │
+  │4  [bin1] │  ← GPIO→TB6612 BIN1  │24 [bin2] │
+  │5  [sensor1]│← GPIO→循迹传感器1   │25 [sensor2]│
+  │6  [sensor3]│← GPIO→循迹传感器3   │26 [sensor4]│
+  │...       │                        │...       │
+  │   [swclk]│  ← SWD时钟            │   [swdio]│ ← SWD数据
+  │   [reset]│  ← 复位               │   [GND]  │
+  └──────────┘                        └──────────┘
+</div>
+
+<div class="key-concept">
+  <div class="key-concept-title">🔑 引脚分配要点</div>
+  <ul style="margin-bottom:0">
+    <li><strong>PWM脚</strong>：必须用带<strong>TIMx_CHx</strong>标记的引脚——不是所有GPIO都能出PWM</li>
+    <li><strong>GPIO脚</strong>：传感器输入、方向控制、LED/按键——任意GPIO都行</li>
+    <li><strong>UART</strong>：用带UART RX/TX标记的引脚</li>
+    <li><strong>SWD</strong>：通常固定在某两个引脚上（看核心板文档）</li>
+    <li>所有 <code>3V3</code> 和 <code>GND</code> 网络标号——贴完后它们自动和电源模块连通</li>
+  </ul>
+</div>
+
+<h3>6.3 TB6612电机驱动</h3>
+
+<p>搜 <code>TB6612FNG</code> 拖入。用网络标号连接：</p>
+
+<div class="circuit">
+               TB6612FNG
+               ┌──────────┐
+  [3V3]────────│VCC   VM  │──── [VBAT]  ← 电池直供电机
+  [GND]────────│GND       │
+  [pwm_a]──────│PWMA      │
+  [ain1]───────│AIN1      │
+  [ain2]───────│AIN2      │
+  [pwm_b]──────│PWMB      │
+  [bin1]───────│BIN1      │
+  [bin2]───────│BIN2      │
+  [3V3]────────│STBY      │  ← 拉高=一直工作
+               │          │
+               │A01──[motor_a1]── 接线端子K1
+               │A02──[motor_a2]
+               │B01──[motor_b1]── 接线端子K2
+               │B02──[motor_b2]
+               └──────────┘
+
+TB6612的VCC旁: 100nF 到GND
+TB6612的VM旁:  100nF + 10µF 到GND
+</div>
+
+<div class="pitfall">
+  <div class="pitfall-title">坑②：TB6612用模块还是裸芯片？</div>
+  <strong>新手推荐买成品模块</strong>（某宝"TB6612驱动模块"十几块）。画原理图时它就是一个黑盒：<br>
+  搜 <code>TB6612 模块</code> 可能在库里找到现成的，或者自己画一个排母座标注各引脚功能。<br>
+  裸芯片需要手工焊SSOP-24（引脚间距0.65mm），对新手不友好。
+</div>
+
+<h3>6.4 电机接线端子</h3>
+
+<p>搜 <code>KF301-2P</code> 拖入2个，用导线连到TB6612的 [motor_a1]/[motor_a2] 和 [motor_b1]/[motor_b2]。</p>
+
+<h3>6.5 循迹传感器接口</h3>
+
+<p>搜 <code>XH2.54-6P</code>（4路传感器用6pin），接法：</p>
+
+<div class="circuit">
+循迹接口 (XH2.54-6P):
+  pin1 ── [3V3] (或5V, 看你的传感器模块手册。推荐3.3V供电最安全)
+  pin2 ── [GND]
+  pin3 ── [sensor1] ──── 核心板GPIO输入
+  pin4 ── [sensor2] ──── 核心板GPIO输入
+  pin5 ── [sensor3] ──── 核心板GPIO输入
+  pin6 ── [sensor4] ──── 核心板GPIO输入
+</div>
+
+<div class="pitfall">
+  <div class="pitfall-title">坑③：传感器用5V供电→输出5V→烧3.3V IO</div>
+  大多数循迹模块上有LM393比较器，供电3.3~5V。如果给传感器供5V，它的输出高电平也是5V，<strong>不能直接接MSPM0G3507的3.3V GPIO！</strong><br>
+  <strong>最简单方案：传感器直接用3.3V供电</strong>，输出就是3.3V，安全兼容。
+</div>
+
+<h3>6.6 SWD下载口 + LED + 按键</h3>
+
+<p>搜 <code>排针 1x5</code> (SWD口)，<code>LED 0603</code>，<code>按键 6x6</code>。</p>
+
+<div class="circuit">
+SWD下载口 (5pin排针):
+  pin1 ── [3V3]
+  pin2 ── [swdio]   ← 核心板标记
+  pin3 ── [swclk]   ← 核心板标记
+  pin4 ── [GND]
+  pin5 ── [reset]   ← 核心板标记
+
+用户LED:
+  [led1] ← 核心板GPIO
+     │
+    R(330Ω)
+     │
+    LED(红) ── GND
+  (GPIO输出低电平 LED亮)
+
+用户按键(K1):
+  [3V3] ──┬── R(10kΩ上拉) ──── [key1] ← 核心板GPIO
+          │
+          └── [按键] ──── GND
+  (按下=低电平到GPIO，松开=高电平)
+</div>
+
+<h3>6.7 补去耦电容</h3>
+
+<table>
+  <tr><th>位置</th><th>电容</th></tr>
+  <tr><td>AMS1117/LDO模块 VOUT旁</td><td>10µF + 100nF</td></tr>
+  <tr><td>TB6612 VCC旁</td><td>100nF</td></tr>
+  <tr><td>TB6612 VM旁</td><td>10µF + 100nF</td></tr>
+  <tr><td>DCDC模块 OUT旁</td><td>22µF + 100nF</td></tr>
+  <tr><td>核心板3V3排针旁</td><td>100nF</td></tr>
+</table>
+
+<h2>七、原理图收尾</h2>
+
+<div class="action-box">
+  <div class="action-box-title">🖱️ 两步收尾</div>
+  <ol>
+    <li><strong>工具 → 自动编号</strong>：让电阻自动叫R1、R2...，电容自动叫C1、C2...（不用手动改）</li>
+    <li><strong>设计 → 电气规则检查(ERC)</strong>：红色错误必须修，修到0错误</li>
+  </ol>
+</div>
+
+<h2>八、原理图 → PCB（先不急）</h2>
+
+<p>ERC通过后：<strong>设计 → 转换到PCB</strong> → 自动打开PCB_1.pcb，所有元件带着飞线出现。这部分等你原理图画好后我们再展开。</p>
+
+<h2>九、PCB布局布线速览</h2>
+
+<p>提前知道后面会做什么，心里有数：</p>
+
+<div class="circuit">
+PCB布局规则：
+┌──────────────────────────────────┐
+│  ┌────────┐ ┌──────┐ ┌────────┐  │
+│  │电池入口│ │DCDC5V│ │ LDO3.3V│  │ ← 电源靠左
+│  └────────┘ └──────┘ └───┬────┘  │
+│                           │       │
+│  ┌────────────────────────┼───┐  │
+│  │      核心板区(居中)     │   │  │ ← 核心板中间
+│  └────────┬───────────────┼───┘  │
+│           │               │      │
+│  ┌────────▼──┐   ┌───────▼───┐  │
+│  │  TB6612   │   │ SWD+LED   │  │ ← 驱动靠下/靠右
+│  └──┬────┬───┘   │ +按键     │  │
+│     │    │       └───────────┘  │
+│  ┌──▼──┐┌▼───┐ ┌──────────┐   │
+│  │电机A││电机B│ │循迹传感器│   │ ← 接口靠板边
+│  └─────┘└────┘ └──────────┘   │
+└──────────────────────────────────┘
+布线：电机电源线≥1mm宽 | 电源线≥0.5mm | 信号线≥0.25mm
+铺铜：底层+顶层都铺GND铜（放置→铺铜→网络选GND）
+</div>
+
+<h2>十、完整踩坑速查表</h2>
+
+<table>
+  <tr><th>#</th><th>坑</th><th>后果</th><th>避免方法</th></tr>
+  <tr><td>1</td><td>不同电压混用VCC符号</td><td>12V灌到3.3V，全板烧</td><td>用网络标号区分VBAT/5V/3V3</td></tr>
+  <tr><td>2</td><td>AMS1117输出电容<10µF</td><td>LDO振荡，MCU反复复位</td><td>输出端10µF+100nF</td></tr>
+  <tr><td>3</td><td>5V传感器接3.3V IO</td><td>烧MCU引脚</td><td>传感器用3.3V供电</td></tr>
+  <tr><td>4</td><td>电机走线0.2mm</td><td>发热烧断</td><td>电机线≥1mm</td></tr>
+  <tr><td>5</td><td>网络标号拼写不一致</td><td>该连的线断开</td><td>全部小写+下划线</td></tr>
+  <tr><td>6</td><td>电池反接无保护</td><td>烧DCDC+MCU</td><td>串SS34防反接</td></tr>
+  <tr><td>7</td><td>DCDC电感不是功率电感</td><td>输出不稳/烧管</td><td>功率电感，饱和电流≥3A</td></tr>
+  <tr><td>8</td><td>去耦电容离IC太远</td><td>电源噪声大</td><td>100nF紧贴各IC的VCC脚</td></tr>
+  <tr><td>9</td><td>电机线和信号线平行走</td><td>PWM干扰传感器</td><td>电机区域远离传感器区域</td></tr>
+  <tr><td>10</td><td>没有铺GND铜</td><td>地阻抗高，不稳定</td><td>双层铺铜</td></tr>
+  <tr><td>11</td><td>丝印文字盖焊盘</td><td>焊不上</td><td>DRC检查</td></tr>
+  <tr><td>12</td><td>SWD口引脚顺序不对</td><td>下载器插不上</td><td>对着下载器定义画</td></tr>
+  <tr><td>13</td><td>排针间距没量</td><td>核心板插不进</td><td>尺子量核心板排针</td></tr>
+  <tr><td>14</td><td>DRC有错就下单</td><td>工厂拒单/短路</td><td>DRC清零</td></tr>
+  <tr><td>15</td><td>文件名/路径用中文</td><td>导出报错</td><td>全英文命名</td></tr>
+</table>
+
+<!-- Quiz Section -->
+<div class="quiz-section">
+  <h2>练习题</h2>
+
+  <div class="quiz-question" id="q1">
+    <p>1. 嘉立创EDA专业版的元件搜索框在界面的什么位置？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkAnswer('q1', this, false)">左侧面板顶部</button>
+      <button class="quiz-option" onclick="checkAnswer('q1', this, true)">底部面板区域</button>
+      <button class="quiz-option" onclick="checkAnswer('q1', this, false)">顶部菜单栏</button>
+      <button class="quiz-option" onclick="checkAnswer('q1', this, false)">右键菜单中</button>
+    </div>
+    <div class="quiz-feedback" id="q1-feedback"></div>
+  </div>
+
+  <div class="quiz-question" id="q2">
+    <p>2. 原理图中连接两个元件引脚最快的方法是什么？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkAnswer('q2', this, false)">右键复制粘贴</button>
+      <button class="quiz-option" onclick="checkAnswer('q2', this, true)">按W键画导线</button>
+      <button class="quiz-option" onclick="checkAnswer('q2', this, false)">用橡皮擦连接</button>
+      <button class="quiz-option" onclick="checkAnswer('q2', this, false)">双击引脚自动连</button>
+    </div>
+    <div class="quiz-feedback" id="q2-feedback"></div>
+  </div>
+
+  <div class="quiz-question" id="q3">
+    <p>3. 电池电压(VBAT)、5V、3.3V在原理图中应该怎么表示？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkAnswer('q3', this, false)">全部用默认VCC符号</button>
+      <button class="quiz-option" onclick="checkAnswer('q3', this, true)">用不同网络标号区分</button>
+      <button class="quiz-option" onclick="checkAnswer('q3', this, false)">全部画导线连到一起</button>
+      <button class="quiz-option" onclick="checkAnswer('q3', this, false)">不需要区分</button>
+    </div>
+    <div class="quiz-feedback" id="q3-feedback"></div>
+  </div>
+
+  <div class="quiz-question" id="q4">
+    <p>4. TB6612的PWMA引脚和核心板的PA10引脚离得很远，应该用什么方式连接？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkAnswer('q4', this, false)">直接画导线穿过去</button>
+      <button class="quiz-option" onclick="checkAnswer('q4', this, true)">用同名网络标号遥连</button>
+      <button class="quiz-option" onclick="checkAnswer('q4', this, false)">不用连，电路自己能通</button>
+      <button class="quiz-option" onclick="checkAnswer('q4', this, false)">导入到PCB后再连</button>
+    </div>
+    <div class="quiz-feedback" id="q4-feedback"></div>
+  </div>
+
+  <div class="quiz-question" id="q5">
+    <p>5. 5V供电的循迹传感器输出直接接MSPM0G3507 GPIO会怎样？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkAnswer('q5', this, false)">正常工作</button>
+      <button class="quiz-option" onclick="checkAnswer('q5', this, false)">传感器信号变弱</button>
+      <button class="quiz-option" onclick="checkAnswer('q5', this, true)">可能烧坏MCU引脚</button>
+      <button class="quiz-option" onclick="checkAnswer('q5', this, false)">MCU自动兼容</button>
+    </div>
+    <div class="quiz-feedback" id="q5-feedback"></div>
+  </div>
+</div>
+
+<div class="practice-task">
+  <div class="practice-title">📋 你现阶段要做的事</div>
+  <p><strong>现在（10分钟）</strong>：</p>
+  <ol>
+    <li>拖入LED + 1kΩ电阻 + VCC符号 + GND符号</li>
+    <li>按 <strong>W</strong> 键，练习连线：VCC→电阻→LED→GND</li>
+    <li>感受"搜→拖→按W连"的操作循环</li>
+  </ol>
+  <p><strong>明天</strong>：</p>
+  <ol>
+    <li>找到天猛星MSPM0G3507核心板的<strong>引脚定义文档</strong></li>
+    <li>把核心板的引脚图拍照/截图发给我 → 我帮你分配哪个脚接什么</li>
+  </ol>
+  <p style="margin-top:0.5rem; color:var(--muted); font-size:0.9rem;">先学会连一根线，再考虑连100根线。</p>
+</div>
+
+<div class="ask-agent">
+  <div class="ask-agent-title">❓ 直接发截图给我</div>
+  · "连好LED了，帮我看对不对？"<br>
+  · "搜不到XX元件怎么办？"<br>
+  · "导线按W没反应？"<br>
+  · "核心板引脚定义文档长什么样？在哪找？"<br>
+  <br>任何问题，截图发来。
+</div>
+
+<div class="nav-links">
+  <span></span>
+  <span></span>
+</div>
+
+</div>
+
+<script>
+function checkAnswer(qId, btn, isCorrect) {
+  const question = document.getElementById(qId);
+  const options = question.querySelectorAll('.quiz-option');
+  const feedback = document.getElementById(qId + '-feedback');
+
+  options.forEach(opt => {
+    opt.disabled = true;
+    opt.style.cursor = 'default';
+  });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.className = 'quiz-feedback show correct';
+    feedback.textContent = '✓ 正确！';
+  } else {
+    btn.classList.add('wrong');
+    options.forEach(opt => {
+      if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+    });
+    feedback.className = 'quiz-feedback show wrong';
+
+    if (qId === 'q1') feedback.textContent = '✗ 专业版的元件搜索在底部面板。底部有"封装、复用模块、面板库、3D模型、仿真模型"等标签，搜索框在最上面那一排。';
+    else if (qId === 'q2') feedback.textContent = '✗ 原理图中按W键激活导线工具，在引脚端点之间拉线。这是最核心的操作。';
+    else if (qId === 'q3') feedback.textContent = '✗ 不同电压必须用不同网络标号(VBAT/5V/3V3)区分。混用VCC会把高电压灌到低电压电路上，烧板。';
+    else if (qId === 'q4') feedback.textContent = '✗ 距离远的两个引脚用同名网络标号遥连（如[pwm_a]）。不用跨屏幕画导线，原理图清晰。';
+    else if (qId === 'q5') feedback.textContent = '✗ MSPM0G3507 IO是3.3V容忍，5V输入超出额定值会损坏引脚。传感器改成3.3V供电就安全了。';
+  }
+}
+</script>
+
+</body>
+</html>
