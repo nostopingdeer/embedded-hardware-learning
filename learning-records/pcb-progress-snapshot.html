@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电赛小车 PCB 进度存档 — MSPM0G3507 底板原理图</title>
+<style>
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:900px;margin:0 auto;padding:24px;line-height:1.7;color:#1a1a1a;background:#fafafa}
+  h1{font-size:24px;border-bottom:3px solid #2563eb;padding-bottom:8px}
+  h2{font-size:19px;margin-top:32px;color:#1e3a8a;border-left:5px solid #2563eb;padding-left:10px}
+  h3{font-size:16px;margin-top:20px;color:#374151}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;background:#fff}
+  th,td{border:1px solid #d1d5db;padding:6px 10px;text-align:left}
+  th{background:#eff6ff}
+  code{background:#e5e7eb;padding:1px 5px;border-radius:4px;font-size:13px}
+  .ok{color:#059669;font-weight:700}
+  .todo{color:#9ca3af}
+  .warn{background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 14px;margin:12px 0;border-radius:4px}
+  .crit{background:#fee2e2;border-left:4px solid #dc2626;padding:10px 14px;margin:12px 0;border-radius:4px}
+  .info{background:#dbeafe;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0;border-radius:4px}
+  .flow{font-family:monospace;background:#1e293b;color:#e2e8f0;padding:14px;border-radius:8px;font-size:13px;overflow-x:auto}
+  ul{margin:6px 0}
+  .meta{color:#6b7280;font-size:13px}
+</style>
+</head>
+<body>
+
+<h1>电赛小车 PCB 进度存档</h1>
+<p class="meta">项目:MSPM0G3507(天猛星)小车底板 · 用途:电赛(智能车/视觉巡线)· 工具:嘉立创EDA专业版<br>
+存档时间:2026-06-18 · 角色:队友给方案/写代码,本人照画,Devin 当"翻译 + 查错"后盾</p>
+
+<div class="info"><b>这份文档的作用:</b>切换账号后对话会丢,这里把<b>全部进度、引脚表、已修的错、还要做的事、待队友确认的问题</b>都存下来。新会话直接把这份发给 Devin 就能无缝接上。</div>
+
+<h2>一、整体流程 & 现在在哪</h2>
+<div class="flow">
+①方案选型 ✅ → <b>②画原理图 🔄(在这,约 60%)</b> → ③指定封装 → ④转PCB/导网表
+→ ⑤布局 → ⑥布线 → ⑦DRC检查 → ⑧输出打样 → ⑨焊接调试
+</div>
+<p><b>当前任务范围已缩小:本阶段只要求"复刻循迹"功能</b>(其余模块原理图已画好留着,但优先保证循迹正确)。</p>
+
+<h2>二、完整器件清单</h2>
+<ul>
+<li><b>电源</b>:电池 → DC005 → 开关 → 防反接 SS34 → 5V 降压(SGM6132 模块)→ 3.3V(AMS1117 LDO,是否保留看核心板)</li>
+<li><b>主控</b>:天猛星 MSPM0G3507 核心板(排针插上去)</li>
+<li><b>电机驱动</b>:外部 TB6612 模块(7P 连接器 J1)+ 2 个编码器直流电机</li>
+<li><b>姿态</b>:MPU6050 + JY61P(都走 I2C,共总线;陀螺仪最终选哪个未定,队友说 I2C+串口都先画)</li>
+<li><b>视觉</b>:K230(6P,5V 供电,1 对串口)</li>
+<li><b>巡线</b>:YB-MVX05 八路灰度(6P,数字量 MUX)← <b>本阶段重点</b></li>
+<li><b>步进</b>:2 个张大头闭环步进(各 8P,自带驱动,共用一对 UART,靠地址区分)</li>
+<li><b>调试</b>:SWD 下载口(必须,还没放)</li>
+<li><b>人机</b>:OLED(I2C 共总线)、LED×2、按键×2(可选)</li>
+</ul>
+
+<h2>三、完整引脚表(队友 AI 给 + 官方表,已查无冲突 ✅)</h2>
+<table>
+<tr><th>功能</th><th>MCU 脚</th><th>类型/备注</th></tr>
+<tr><td>电机 PWMA / PWMB</td><td><code>PA12</code> / <code>PA13</code></td><td>TIMG0 CCP0/CCP1,周期 4000</td></tr>
+<tr><td>电机1 AIN1 / AIN2</td><td><code>PA9</code> / <code>PA8</code></td><td>方向</td></tr>
+<tr><td>电机2 BIN1 / BIN2</td><td><code>PB18</code> / <code>PA7</code></td><td>方向</td></tr>
+<tr><td>电机 STBY</td><td><code>PB24</code></td><td>待机使能(⚠ 7P 接口没引出)</td></tr>
+<tr><td>编码器1 A/B</td><td><code>PA21</code> / <code>PA22</code></td><td>输入,下拉,上升沿中断(⚠ 还没接口)</td></tr>
+<tr><td>编码器2 A/B</td><td><code>PB19</code> / <code>PB20</code></td><td>输入,下拉</td></tr>
+<tr><td>OLED + 陀螺仪 I2C</td><td><code>PB2</code>(SCL) / <code>PB3</code>(SDA)</td><td>I2C1,一条总线挂 3 个</td></tr>
+<tr><td><b>循迹 OUT</b></td><td><code>PA0</code></td><td><b>当数字 GPIO 读,不是 ADC!</b></td></tr>
+<tr><td><b>循迹 AD0/AD1/AD2</b></td><td><code>PB0</code> / <code>PB1</code> / <code>PB4</code></td><td>GPIO 输出,默认拉低</td></tr>
+<tr><td>LED0 / LED1</td><td><code>PA14</code> / <code>PA15</code></td><td>输出</td></tr>
+<tr><td>按键 KEY9 / KEY10</td><td><code>PB6</code> / <code>PB7</code></td><td>输入,下拉,上升沿中断</td></tr>
+<tr><td>调试串口 TX / RX</td><td><code>PA10</code> / <code>PA11</code></td><td>UART0(DEBUG),115200 8N1</td></tr>
+</table>
+
+<h3>还没分配的脚(等队友)</h3>
+<table>
+<tr><th>功能</th><th>状态</th></tr>
+<tr><td>K230 串口 TX/RX</td><td>待定(需一对 UART)</td></tr>
+<tr><td>步进串口 BJ_TX/BJ_RX</td><td>待定(两个步进共用)</td></tr>
+<tr><td>陀螺仪串口(若用)</td><td>待定</td></tr>
+</table>
+<p class="meta">MSPM0 有 UART0~3,DEBUG 占 UART0,还剩 3 个够用。I2C 地址:OLED=0x3C、MPU6050=0x68、JY61P=0x50。</p>
+
+<h2>四、原理图当前状态</h2>
+<ul>
+<li><span class="ok">✅ 电源段</span>:DC005 → 开关 → SS34 → SGM6132(5V)→ AMS1117(3.3V),滤波电容已加</li>
+<li><span class="ok">✅ TB6612 接口 J1(7P)</span>:PWMA/AIN2/AIN1/5V/BIN1/BIN2/PWMB,网络标签已贴</li>
+<li><span class="ok">✅ K230(6P)</span>:5V/GND/K230_TX/K230_RX(TX/RX 交叉),其余 2 脚留空</li>
+<li><span class="ok">✅ MPU6050(8P)</span>:3V3/GND/I2C-SCL/I2C-SDA,AD0→GND 定址</li>
+<li><span class="ok">✅ JY61P</span>:3V3/GND/I2C-SCL/I2C-SDA(与 MPU6050 共线)</li>
+<li><span class="ok">✅ 循迹 XUNJI(6P)</span>:GND/OUT/AD0/AD1/AD2/5V</li>
+<li><span class="ok">✅ 步进 ×2(各 8P)</span>:VIN+12V/GND/5V/.../BJ_TX/BJ_RX(两个同名共总线)</li>
+<li><span class="todo">⬜ 核心板排针</span>:把上面功能名落到 MCU 物理脚(脚位现已齐大半,可开画)</li>
+<li><span class="todo">⬜ 编码器接口</span>:PA21/22、PB19/20 还没有连接器接回主板</li>
+<li><span class="todo">⬜ SWD 下载口</span>:必须,还没放</li>
+<li><span class="todo">⬜ ERC 电气检查</span>:画完后跑一次</li>
+</ul>
+
+<h2>五、★ 循迹模块专项(本阶段重点)★</h2>
+<div class="crit"><b>🔴 唯一真问题:5V / 3.3V 电平不匹配</b><br>
+模块 5V 供电,天猛星 3.3V,两个方向都对不上:<br>
+• <b>OUT(5V 数字高)→ 进 MCU</b>:MSPM0 脚多半不耐 5V,直接接可能伤脚。<br>
+• <b>AD0/AD1/AD2(MCU 给 3.3V)→ 进 5V 模块</b>:5V 芯片高电平门槛常 ~3.5V,3.3V 可能不被认作高,选通会乱。<br><br>
+<b>解决(挑一个):</b><br>
+1. <b>最优 → 确认模块能否 3.3V 供电</b>。能就 VCC 接 <code>3V3</code>,OUT/AD 全 3.3V,电平全对上,不加任何元件。<br>
+2. 必须 5V → 加电平转换(如 TXS0108 双向),OUT + 3 根 AD 都从它过。
+</div>
+<div class="warn"><b>🟡 纠正"元宝 AI"的方案:OUT 是数字量,不是模拟量</b><br>
+元宝让你"电阻分压 → 接 ADC 读模拟电压" —— 那是把它当模拟灰度传感器了。<b>你这块 YB-MVX05 手册写"输出信号:数字量"</b>,真值表也是"通道N 数字量输出"。<br>
+→ <b>OUT 接普通 GPIO 读 0/1 即可,不用 ADC。</b><br>
+→ 工作逻辑:AD2/AD1/AD0 写 3 位二进制选第几路,从 OUT 读那一路,轮流切 8 次读完 8 路。<br>
+→ (若坚持 5V 供电,可用他那 10k/20k 分压给 OUT 降压保护,但降完仍进<b>数字 GPIO</b>,不是 ADC。)
+</div>
+<p><b>顺手确认:</b>6P 顺序对模块丝印(<code>GND/OUT/AD0/AD1/AD2/5V</code>);确认模块没有 EN 使能脚要接。</p>
+
+<h2>六、已修复的错误(避免重蹈)</h2>
+<ol>
+<li><b>PA9 撞脚</b>:JY61P 串口曾用 PA9,与电机 AIN1 冲突 → 陀螺仪改走 I2C,删串口。</li>
+<li><b>TX/RX 重名</b>:K230 与步进都叫 TX/RX 被短在一起 → 改 <code>K230_TX/RX</code> 与 <code>BJ_TX/RX</code>。</li>
+<li><b>I2C 没共线</b>:两陀螺仪用了占位名 3v38/3v46 → 统一 <code>I2C-SCL/I2C-SDA</code>。</li>
+<li><b>占位名/缺标签</b>:3v36/3v37 → 3V3/GND;TB6612 pin4 补 <code>5V</code>。</li>
+<li><b>3.3V 命名不一致</b>:<code>3.3V</code> 与 <code>3V3</code> 是两个网 → 全板统一 <code>3V3</code>。</li>
+</ol>
+
+<h2>七、还要做 / 待队友确认</h2>
+<h3>待队友/查手册确认</h3>
+<ul>
+<li>🔑 <b>循迹模块能不能 3.3V 供电?</b>(决定要不要加电平转换)</li>
+<li>循迹有没有 EN 使能脚?</li>
+<li>K230 / 步进 / 陀螺仪 三对 UART 用哪些脚?</li>
+<li>外部 TB6612 模块的 STBY 怎么处理(7P 没引出)?</li>
+<li>编码器信号怎么接回主板(外部驱动模块有没有编码器输出口)?</li>
+</ul>
+<h3>原理图待画</h3>
+<ul>
+<li>核心板排针(把功能名贴到 MCU 脚)· 编码器接口 · SWD 下载口 · (可选)OLED/LED/按键</li>
+<li>全部画完跑 <b>ERC</b>,全绿再转 PCB</li>
+</ul>
+
+<h2>八、关键概念备忘</h2>
+<ul>
+<li><b>功能名 vs 物理脚</b>:连接器上写功能名(I2C_SCL/K230_TX/BJ_TX);物理脚号(PA12…)只在核心板排针上贴一次。拓扑现在定,脚号等队友。</li>
+<li><b>网络标签</b>:同名 = 同一条电气网,不用拉线。有没有"菱形"只是显示样式,功能一样。</li>
+<li><b>短接符号(Net Tie)</b>:把两个不同名的网合并用的;你直接命名,不需要它。</li>
+<li><b>I2C 共总线</b>:多设备挂 PB2/PB3,靠不同地址区分,不冲突。</li>
+<li><b>串口一对一</b>:同名会被短在一起;不同设备要不同 UART 或靠地址复用(步进)。</li>
+<li><b>队友的图是 STM32 项目</b>(出现 PC12/PD2/PA9 串口等):结构可抄,<b>脚名必须换成 MSPM0</b>。</li>
+</ul>
+
+<p class="meta">—— 存档结束。新会话把这份发给 Devin,从"循迹电平问题"或"画核心板排针"继续。</p>
+
+</body>
+</html>
